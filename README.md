@@ -9,17 +9,27 @@ publishing, on the merged V2 foundation.
 
 ## Preview & Walkthrough
 
-<video src="docs/assets/demo.webm" controls muted playsinline width="100%"></video>
+<p align="center">
+  <img src="docs/assets/demo.webp" alt="Al-Baqaa Interactive Walkthrough" width="100%" />
+</p>
 
-| Desktop (Emerald 3-Accent) | Obituary Detail & Sadaqah |
-| :---: | :---: |
-| ![Al-Baqaa Desktop Home](docs/assets/home-desktop.png) | ![Al-Baqaa Detail View](docs/assets/detail-view.png) |
+### Desktop Views (3-Accent System)
 
-| How to Pray Janazah | iOS (HIG · OLED Black) | Android (Material 3 · White) |
+| Home & Live Janazah Filter | Obituary Detail & Sadaqah | How to Pray Janazah |
 | :---: | :---: | :---: |
-| ![How to Pray Janazah](docs/assets/prayer-guide.png) | ![iOS HIG OLED Dark Mode](docs/assets/mobile-ios-oled.png) | ![Android Material 3](docs/assets/mobile-android-m3.png) |
+| <img src="docs/assets/home-desktop.png" alt="Al-Baqaa Desktop Home" width="320" /> | <img src="docs/assets/detail-view.png" alt="Al-Baqaa Detail View" width="320" /> | <img src="docs/assets/prayer-guide.png" alt="How to Pray Janazah" width="320" /> |
 
-> Optimized `.webp` versions of all screenshots are also available in [`docs/assets/`](docs/assets/) for web/portfolio use.
+<details>
+<summary><b>📱 Mobile Responsive Studio Preview (iOS HIG & Android Material 3)</b></summary>
+<br />
+
+| iOS (HIG · Pure `#000000` OLED) | Android (Material 3 · White) |
+| :---: | :---: |
+| <img src="docs/assets/mobile-ios-oled.png" alt="iOS HIG OLED Dark Mode" width="260" /> | <img src="docs/assets/mobile-android-m3.png" alt="Android Material 3" width="260" /> |
+
+</details>
+
+> Optimized `.webp` and `.webm` versions of all visuals are available in [`docs/assets/`](docs/assets/).
 
 ## V3 highlights
 - **How to Pray Janazah** — animated step-by-step guide in all 6
