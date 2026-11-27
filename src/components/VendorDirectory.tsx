@@ -38,16 +38,18 @@ export default function VendorDirectory() {
       <p className="th-muted mt-2 max-w-2xl">{t('vendors_sub')}</p>
       <div className="mt-5 flex flex-wrap gap-2">
         <button
+          type="button"
           onClick={() => setCategory('')}
-          className={`rounded-full px-4 py-1.5 text-sm font-semibold ${category === '' ? 'th-primary' : 'th-surface shadow-sm'}`}
+          className={`px-4 py-1.5 text-sm font-semibold ${category === '' ? 'th-primary' : 'th-btn-secondary'}`}
         >
           All
         </button>
         {CATEGORIES.map((c) => (
           <button
+            type="button"
             key={c}
             onClick={() => setCategory(category === c ? '' : c)}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${category === c ? 'th-primary' : 'th-surface shadow-sm'}`}
+            className={`px-4 py-1.5 text-sm font-semibold ${category === c ? 'th-primary' : 'th-btn-secondary'}`}
           >
             {c}
           </button>
@@ -55,14 +57,14 @@ export default function VendorDirectory() {
       </div>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {vendors.map((v) => (
-          <article key={v.id} className="th-surface rounded-2xl p-5 shadow-sm">
+          <article key={v.id} className="th-surface p-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="th-surface2 rounded-full px-2.5 py-0.5 text-xs font-semibold">{v.category}</span>
               {v.verified && (
-                <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-semibold text-white">✓ {t('verified_badge')}</span>
+                <span className="th-primary-subtle rounded-full px-2.5 py-0.5 text-xs font-semibold">✓ {t('verified_badge')}</span>
               )}
               {typeof v.rating === 'number' && (
-                <span className="text-sm text-amber-500" title={`${v.rating} / 5`}>
+                <span className="th-accent text-sm" title={`${v.rating} / 5`}>
                   {stars(v.rating)} <span className="th-muted text-xs">({v.reviewCount ?? 0})</span>
                 </span>
               )}

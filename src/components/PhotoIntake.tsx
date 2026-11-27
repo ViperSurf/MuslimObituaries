@@ -93,11 +93,11 @@ export default function PhotoIntake({ onFields, heading, sub }: Props) {
       </div>
       {busy && (
         <div className="th-surface mt-3 h-2 overflow-hidden rounded-full" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full bg-emerald-600 transition-all" style={{ width: `${progress}%` }} />
+          <div className="th-primary h-full transition-all" style={{ width: `${progress}%` }} />
         </div>
       )}
       {error && (
-        <p role="alert" className="mt-3 text-sm font-medium text-rose-700">
+        <p role="alert" className="th-accent-tertiary mt-3 text-sm font-medium">
           {error}
         </p>
       )}

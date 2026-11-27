@@ -185,7 +185,7 @@ export default function SubmitForm() {
     }
     return (
       <div className="mx-auto max-w-2xl">
-        <div className="th-surface rounded-3xl p-6 shadow-sm sm:p-8">
+        <div className="th-surface p-6 sm:p-8">
           <h2 className="font-display text-3xl font-bold">{t('sf_received')} {saved.name}</h2>
           <p className="mt-3 leading-relaxed">
             {t('sf_pending_a')} <strong>{t('sf_pending_b')}</strong>{t('sf_pending_c')}
@@ -198,17 +198,17 @@ export default function SubmitForm() {
               href={`https://wa.me/?text=${encodeURIComponent(summary)}`}
               target="_blank"
               rel="noreferrer"
-              className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
+              className="th-primary px-4 py-2.5 text-sm font-semibold transition"
             >
               {t('sf_send_whatsapp')}
             </a>
             <a
               href={`mailto:?subject=${encodeURIComponent(`${t('sf_msg_subject')} ${saved.name}`)}&body=${encodeURIComponent(summary)}`}
-              className="th-primary rounded-xl px-4 py-2.5 text-sm font-semibold transition hover:opacity-90"
+              className="th-btn-secondary px-4 py-2.5 text-sm font-semibold transition"
             >
               {t('sf_send_email')}
             </a>
-            <button onClick={downloadPacket} className="th-surface2 th-border rounded-xl border px-4 py-2.5 text-sm font-semibold">
+            <button type="button" onClick={downloadPacket} className="th-btn-secondary px-4 py-2.5 text-sm font-semibold">
               {t('sf_download')}
             </button>
             <button
@@ -241,7 +241,7 @@ export default function SubmitForm() {
       </div>
 
       <form
-        className="th-surface mt-4 grid gap-3 rounded-3xl p-6 shadow-sm"
+        className="th-surface mt-4 grid gap-3 p-6"
         onSubmit={(e) => {
           e.preventDefault()
           void submit()
@@ -374,7 +374,7 @@ export default function SubmitForm() {
         </details>
 
         {error && (
-          <p role="alert" className="font-medium text-rose-700">
+          <p role="alert" className="th-accent-tertiary font-medium">
             {error}
           </p>
         )}

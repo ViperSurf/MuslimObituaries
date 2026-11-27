@@ -16,7 +16,7 @@ export default function TipJar() {
   }
 
   return (
-    <div className="th-surface rounded-3xl p-6 shadow-sm">
+    <div className="th-surface p-6">
       <h3 className="text-lg font-bold">🫙 {t('tip_title')}</h3>
       <p className="th-muted mt-1 text-sm">{t('tip_sub')}</p>
       {done ? (
@@ -26,9 +26,10 @@ export default function TipJar() {
           <div className="flex flex-wrap gap-2">
             {AMOUNTS.map((a) => (
               <button
+                type="button"
                 key={a}
                 onClick={() => setAmount(a)}
-                className={`rounded-full px-4 py-1.5 text-sm font-semibold ${amount === a ? 'th-primary' : 'th-surface2 th-border border'}`}
+                className={`px-4 py-1.5 text-sm font-semibold ${amount === a ? 'th-primary' : 'th-btn-secondary'}`}
               >
                 {a === 0 ? '$0' : `$${a}`}
               </button>

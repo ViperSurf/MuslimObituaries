@@ -4,6 +4,9 @@ import { LANGS, translate, type Lang, type TKey } from '../i18n'
 export type Theme = 'emerald' | 'white' | 'black'
 export const THEMES: Theme[] = ['emerald', 'white', 'black']
 
+export type Platform = 'ios' | 'android'
+export type PlatformMode = 'auto' | Platform
+
 export type TextSize = 'normal' | 'large'
 
 interface Settings {
@@ -11,6 +14,9 @@ interface Settings {
   setLang: (l: Lang) => void
   theme: Theme
   setTheme: (t: Theme) => void
+  platform: Platform
+  platformMode: PlatformMode
+  setPlatformMode: (p: PlatformMode) => void
   textSize: TextSize
   toggleTextSize: () => void
   t: (key: TKey) => string
@@ -27,23 +33,39 @@ function stored<T extends string>(key: string, fallback: T): T {
   }
 }
 
+function detectPlatform(): Platform {
+  if (typeof navigator === 'undefined') return 'ios'
+  const ua = navigator.userAgent || ''
+  if (/Android/i.test(ua)) return 'android'
+  if (/iPhone|iPad|iPod|Macintosh/i.test(ua)) return 'ios'
+  return 'android'
+}
+
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => stored('albaqaa.lang', 'en' as Lang))
   const [theme, setThemeState] = useState<Theme>(() => stored('albaqaa.theme', 'emerald' as Theme))
+  const [platformMode, setPlatformModeState] = useState<PlatformMode>(() => stored('albaqaa.platform', 'auto' as PlatformMode))
   const [textSize, setTextSizeState] = useState<TextSize>(() => stored('albaqaa.textSize', 'normal' as TextSize))
 
   const dir = useMemo(() => LANGS.find((l) => l.code === lang)?.dir ?? 'ltr', [lang])
+  const platform: Platform = useMemo(
+    () => (platformMode === 'auto' ? detectPlatform() : platformMode),
+    [platformMode],
+  )
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    document.documentElement.dataset.platform = platform
     document.documentElement.dataset.textsize = textSize
     document.documentElement.lang = lang
     document.documentElement.dir = dir
-  }, [theme, lang, dir, textSize])
+  }, [theme, platform, lang, dir, textSize])
 
   const value: Settings = {
     lang,
     theme,
+    platform,
+    platformMode,
     textSize,
     toggleTextSize: () => {
       const next: TextSize = textSize === 'normal' ? 'large' : 'normal'
@@ -58,6 +80,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setTheme: (th) => {
       setThemeState(th)
       try { localStorage.setItem('albaqaa.theme', th) } catch { /* ignore */ }
+    },
+    setPlatformMode: (pm) => {
+      setPlatformModeState(pm)
+      try { localStorage.setItem('albaqaa.platform', pm) } catch { /* ignore */ }
     },
     t: (key) => translate(lang, key),
   }

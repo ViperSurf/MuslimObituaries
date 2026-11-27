@@ -11,6 +11,7 @@ import type {
   Vendor,
   VendorCategory,
 } from '../types'
+import { ageFromDates } from '../lib/format'
 
 /**
  * Al-Baqaa data layer — two modes, one contract (public/api/v1/openapi.json):
@@ -104,10 +105,11 @@ export function loadDatabase(force = false): Promise<Database> {
 }
 
 /**
- * Sample listings always showcase a live Janazah: if a sample's Janazah
- * time has passed, roll it to today (same time) or tomorrow, so the
- * upcoming-Janazah highlight, filters and .ics export always have a
- * working example. Real listings are never touched.
+ * Sample listings always showcase a live Janazah and fresh passing date:
+ * if a sample's Janazah time has passed, roll Janazah to today (same time)
+ * or tomorrow, roll `dateOfPassing` (and `condolenceWindow`) alongside it,
+ * and recalculate `age` from `dateOfBirth` + the rolled `dateOfPassing`.
+ * Real listings are never touched.
  */
 function rollSampleJanazah(o: Obituary): Obituary {
   if (!o.id.startsWith('sample') || !o.janazah) return o
@@ -119,8 +121,31 @@ function rollSampleJanazah(o: Obituary): Obituary {
   target.setHours(orig.getHours(), orig.getMinutes(), 0, 0)
   if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 1)
   const pad = (n: number) => String(n).padStart(2, '0')
-  const local = `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}T${pad(target.getHours())}:${pad(target.getMinutes())}:00`
-  return { ...o, janazah: { ...o.janazah, datetime: local } }
+  const isoDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  const local = `${isoDate(target)}T${pad(target.getHours())}:${pad(target.getMinutes())}:00`
+
+  const passed = new Date(target)
+  passed.setDate(passed.getDate() - 2)
+  const dateOfPassing = isoDate(passed)
+  const age = o.dateOfBirth ? ageFromDates(o.dateOfBirth, dateOfPassing) : o.age
+
+  const condolenceWindow = o.condolenceWindow
+    ? (() => {
+        const start = new Date(passed)
+        start.setDate(start.getDate() + 1)
+        const end = new Date(passed)
+        end.setDate(end.getDate() + 3)
+        return { ...o.condolenceWindow, startDate: isoDate(start), endDate: isoDate(end) }
+      })()
+    : undefined
+
+  return {
+    ...o,
+    dateOfPassing,
+    age,
+    condolenceWindow,
+    janazah: { ...o.janazah, datetime: local },
+  }
 }
 
 export function isPublished(o: Obituary): boolean {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { PRAYER, SCHOOLS, type Pose, type School } from '../data/prayer'
 import { useSettings } from '../context/settings'
+import { PlatformViewSwitcher } from './platform/PlatformPrimitives'
 
 /** Simple faceless figure whose pose follows the current step. All motion is
  *  CSS transitions on SVG geometry — no video, no assets — and the global
@@ -122,21 +123,24 @@ export default function PrayerGuide() {
             ))}
           </select>
         </label>
+        <PlatformViewSwitcher<'step' | 'all'>
+          ariaLabel={c.heading}
+          value={allSteps ? 'all' : 'step'}
+          onChange={(v) => setAllSteps(v === 'all')}
+          options={[
+            { value: 'step', label: c.stepByStep },
+            { value: 'all', label: c.allSteps },
+          ]}
+        />
         <button
-          onClick={() => setAllSteps(!allSteps)}
-          className="th-surface2 th-border rounded-xl border px-3 py-1.5 text-sm font-semibold"
-          aria-pressed={allSteps}
-        >
-          {allSteps ? c.stepByStep : c.allSteps}
-        </button>
-        <button
+          type="button"
           onClick={() => setBigText(!bigText)}
-          className="th-surface2 th-border rounded-xl border px-3 py-1.5 text-sm font-semibold"
+          className={`px-3 py-1.5 text-sm font-semibold ${bigText ? 'th-primary' : 'th-btn-secondary'}`}
           aria-pressed={bigText}
         >
           A+
         </button>
-        <button onClick={() => window.print()} className="th-surface2 th-border rounded-xl border px-3 py-1.5 text-sm font-semibold">
+        <button type="button" onClick={() => window.print()} className="th-btn-secondary px-3 py-1.5 text-sm font-semibold">
           🖨️ {c.print}
         </button>
       </div>
@@ -148,11 +152,11 @@ export default function PrayerGuide() {
           tabIndex={0}
           onKeyDown={onKey}
           aria-label={c.heading}
-          className="th-surface mt-5 rounded-3xl p-6 shadow-sm sm:p-8"
+          className="th-surface mt-5 p-6 sm:p-8"
         >
           <div className="flex items-center gap-2" aria-hidden="true">
             {c.steps.map((_, i) => (
-              <div key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-emerald-600' : 'th-surface2'}`} />
+              <div key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'th-primary' : 'th-surface2'}`} />
             ))}
           </div>
           <p className="th-muted mt-3 text-sm font-medium" aria-live="polite">
@@ -201,7 +205,7 @@ export default function PrayerGuide() {
       ) : (
         <div className="mt-5 space-y-4">
           {c.steps.map((s, i) => (
-            <section key={i} className="th-surface flex gap-4 rounded-3xl p-5 shadow-sm">
+            <section key={i} className="th-surface flex gap-4 p-5">
               <Figure pose={s.pose} small />
               <div>
                 <h3 className="font-display text-lg font-bold">

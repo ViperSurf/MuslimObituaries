@@ -1,5 +1,34 @@
 # Changelog — Al-Baqaa (Muslim Obituaries)
 
+## V3.1.0 — 2026-11-27 · 3-Accent Design System, Adaptive iOS/Android UI & Rolling Sample Dates
+
+- **3-Accent Token Architecture (`src/index.css`):** Centralized all UI
+  colors around three intentional accent tokens (`--accent-primary`,
+  `--accent-secondary`, `--accent-tertiary`) paired with high-contrast
+  neutral surfaces across `emerald`, `white`, and pure `#000000` OLED
+  `black` themes, plus `color-scheme` and `forced-colors` support.
+- **Adaptive Platform-Native UI/UX (`src/components/platform/`):**
+  - Added automatic platform detection plus a manual `Auto / iOS (HIG) / Android (M3)`
+    switcher in Display & Platform settings (`src/context/settings.tsx`).
+  - **iOS (HIG):** flat translucent bars, SF Pro typography, centered
+    navigation titles, text-only secondary buttons, Segmented Controls,
+    top-right `+` add action, bottom-anchored Search bar, contextual
+    Action Sheets, and hairline-divided modal alerts (`375pt` base).
+  - **Android (Material 3):** tonal elevation shadows, Roboto typography,
+    left-aligned top app bar titles, ghost outlined secondary buttons,
+    Material Tab Bars, bottom-right FAB, top-right expandable Search,
+    3-dot kebab Bottom Sheets, and 3-tier feedback (Snackbars, Banners,
+    Dialogs) (`360dp` base).
+  - **Desktop (`md:`+ in `Auto` mode):** preserves the desktop top-bar
+    navigation and inline hero search/filters for wide screens.
+- **Rolling Sample Passing Date & Age (`src/services/api.ts`):**
+  `rollSampleJanazah` now also rolls `dateOfPassing` (and
+  `condolenceWindow`) daily alongside the sample Janazah date and
+  recalculates `age` from `dateOfBirth` + the rolled passing date.
+- **README Visuals (`docs/assets/`):** Added high-resolution `.png` and
+  `.webp` screenshots plus an inline `demo.webm` walkthrough to
+  `README.md`.
+
 ## V3.0.2 — 2026-11-17 · Submit section fully translated
 
 - **The Submit an obituary section (`#/submit`) is now fully translated

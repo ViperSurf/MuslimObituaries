@@ -1,73 +1,294 @@
 @import "tailwindcss";
 
-/* ---- Al-Baqaa themes: Emerald (original) · White · Black ----
-   The whole UI reads surfaces/ink from these variables, so switching
-   themes is instant and every component stays consistent. */
+/* ==========================================================================
+   Al-Baqaa 3-Accent Design Token Architecture
+   1. Primary Accent   (--accent-primary)   : Main CTAs, active nav, primary actions
+   2. Secondary Accent (--accent-secondary) : Supporting actions, scholar/sadaqah badges, progress
+   3. Tertiary Accent  (--accent-tertiary)  : Status indicators, live Janazah, dua highlight
+   Paired with high-contrast neutral surfaces (including pure #000000 OLED dark).
+   ========================================================================== */
+
 :root,
 :root[data-theme='emerald'] {
+  color-scheme: light;
   --bg: #f7f3ea;
   --surface: #ffffff;
-  --surface2: #f3efe3;
-  --ink: #1c2420;
-  --muted: #4d5850;
+  --surface2: #f1ece0;
+  --surface-translucent: rgba(255, 255, 255, 0.82);
+  --ink: #161d19;
+  --muted: #4b554e;
+  --border: rgba(22, 29, 25, 0.14);
+  --hairline: rgba(22, 29, 25, 0.12);
+
+  /* Header & Hero */
   --header-bg: #052e22;
   --header-ink: #ecfdf5;
-  --hero-bg: linear-gradient(160deg, #064e3b 0%, #052e22 70%);
+  --hero-bg: linear-gradient(160deg, #064e3b 0%, #052e22 75%);
   --hero-ink: #ecfdf5;
-  --primary: #065f46;
-  --primary-ink: #ffffff;
-  --accent: #b45309;
-  --border: rgba(28, 36, 32, 0.14);
+
+  /* 3-Accent System */
+  --accent-primary: #065f46;
+  --accent-primary-hover: #047857;
+  --accent-primary-ink: #ffffff;
+  --accent-primary-subtle: rgba(6, 95, 70, 0.12);
+
+  --accent-secondary: #b45309;
+  --accent-secondary-hover: #92400e;
+  --accent-secondary-ink: #ffffff;
+  --accent-secondary-subtle: rgba(180, 83, 9, 0.12);
+
+  --accent-tertiary: #9f1239;
+  --accent-tertiary-hover: #881337;
+  --accent-tertiary-ink: #ffffff;
+  --accent-tertiary-subtle: rgba(159, 18, 57, 0.12);
+
+  /* Legacy aliases for smooth compatibility */
+  --primary: var(--accent-primary);
+  --primary-ink: var(--accent-primary-ink);
+  --accent: var(--accent-secondary);
 }
+
 :root[data-theme='white'] {
-  --bg: #ffffff;
+  color-scheme: light;
+  --bg: #f8fafc;
   --surface: #ffffff;
-  --surface2: #f8fafc;
-  --ink: #111827;
-  --muted: #6b7280;
+  --surface2: #f1f5f9;
+  --surface-translucent: rgba(255, 255, 255, 0.85);
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: rgba(15, 23, 42, 0.13);
+  --hairline: rgba(15, 23, 42, 0.10);
+
   --header-bg: #ffffff;
-  --header-ink: #111827;
-  --hero-bg: #f8fafc;
-  --hero-ink: #111827;
-  --primary: #111827;
-  --primary-ink: #ffffff;
-  --accent: #111827;
-  --border: #e5e7eb;
+  --header-ink: #0f172a;
+  --hero-bg: #ffffff;
+  --hero-ink: #0f172a;
+
+  /* 3-Accent System */
+  --accent-primary: #065f46;
+  --accent-primary-hover: #047857;
+  --accent-primary-ink: #ffffff;
+  --accent-primary-subtle: rgba(6, 95, 70, 0.10);
+
+  --accent-secondary: #b45309;
+  --accent-secondary-hover: #92400e;
+  --accent-secondary-ink: #ffffff;
+  --accent-secondary-subtle: rgba(180, 83, 9, 0.10);
+
+  --accent-tertiary: #9f1239;
+  --accent-tertiary-hover: #881337;
+  --accent-tertiary-ink: #ffffff;
+  --accent-tertiary-subtle: rgba(159, 18, 57, 0.10);
+
+  --primary: var(--accent-primary);
+  --primary-ink: var(--accent-primary-ink);
+  --accent: var(--accent-secondary);
 }
+
 :root[data-theme='black'] {
-  --bg: #050505;
-  --surface: #141414;
-  --surface2: #1e1e1e;
-  --ink: #f5f5f4;
-  --muted: #a8a29e;
+  color-scheme: dark;
+  /* Pure #000000 OLED Dark Mode */
+  --bg: #000000;
+  --surface: #0c0c0e;
+  --surface2: #18181b;
+  --surface-translucent: rgba(12, 12, 14, 0.82);
+  --ink: #fafafa;
+  --muted: #a1a1aa;
+  --border: rgba(255, 255, 255, 0.16);
+  --hairline: rgba(255, 255, 255, 0.14);
+
   --header-bg: #000000;
-  --header-ink: #f5f5f4;
-  --hero-bg: #000000;
-  --hero-ink: #f5f5f4;
-  --primary: #f5f5f4;
-  --primary-ink: #000000;
-  --accent: #d4af37;
-  --border: #2a2a2a;
+  --header-ink: #fafafa;
+  --hero-bg: #0c0c0e;
+  --hero-ink: #fafafa;
+
+  /* 3-Accent System (High-contrast OLED variants) */
+  --accent-primary: #34d399;
+  --accent-primary-hover: #6ee7b7;
+  --accent-primary-ink: #022c22;
+  --accent-primary-subtle: rgba(52, 211, 153, 0.16);
+
+  --accent-secondary: #fbbf24;
+  --accent-secondary-hover: #fcd34d;
+  --accent-secondary-ink: #1c1917;
+  --accent-secondary-subtle: rgba(251, 191, 36, 0.16);
+
+  --accent-tertiary: #fb7185;
+  --accent-tertiary-hover: #fda4af;
+  --accent-tertiary-ink: #1f040b;
+  --accent-tertiary-subtle: rgba(251, 113, 133, 0.16);
+
+  --primary: var(--accent-primary);
+  --primary-ink: var(--accent-primary-ink);
+  --accent: var(--accent-secondary);
+}
+
+/* ==========================================================================
+   Platform-Native Tokens: iOS (HIG, 375pt base) vs Android (Material, 360dp base)
+   ========================================================================== */
+:root,
+:root[data-platform='ios'] {
+  --font-platform: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-platform-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Reem Kufi", system-ui, sans-serif;
+  --base-grid-width: 375px;
+  --radius-card: 14px;
+  --radius-btn: 12px;
+  --radius-sheet: 16px;
+  --elevation-card: none;
+  --elevation-raised: none;
+  --elevation-fab: none;
+  --header-blur: blur(20px) saturate(180%);
+}
+
+:root[data-platform='android'] {
+  --font-platform: "Roboto", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-platform-display: "Roboto", "Reem Kufi", system-ui, sans-serif;
+  --base-grid-width: 360px;
+  --radius-card: 16px;
+  --radius-btn: 20px;
+  --radius-sheet: 28px;
+  --elevation-card: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+  --elevation-raised: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.10);
+  --elevation-fab: 0 6px 16px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.14);
+  --header-blur: none;
+}
+
+:root[data-theme='black'][data-platform='android'] {
+  --elevation-card: 0 1px 3px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --elevation-raised: 0 6px 16px rgba(0, 0, 0, 0.70), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --elevation-fab: 0 8px 20px rgba(0, 0, 0, 0.75);
+}
+
+html {
+  accent-color: var(--accent-primary);
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: var(--font-platform);
   background: var(--bg);
   color: var(--ink);
+  -webkit-font-smoothing: antialiased;
 }
 
 .font-arabic { font-family: 'Amiri', serif; }
-.font-display { font-family: 'Reem Kufi', 'Plus Jakarta Sans', sans-serif; }
+.font-display { font-family: var(--font-platform-display); }
 
-/* Semantic theme classes used across components */
-.th-surface { background: var(--surface); border: 1px solid var(--border); }
-.th-surface2 { background: var(--surface2); }
-.th-header { background: var(--header-bg); color: var(--header-ink); border-bottom: 1px solid var(--border); }
-.th-hero { background: var(--hero-bg); color: var(--hero-ink); }
-.th-primary { background: var(--primary); color: var(--primary-ink); }
+/* ==========================================================================
+   Semantic Surface, Accent & Platform Component Classes
+   ========================================================================== */
+.th-surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-card);
+}
+
+.th-surface2 {
+  background: var(--surface2);
+}
+
+.th-header {
+  background: var(--header-bg);
+  color: var(--header-ink);
+  border-bottom: 1px solid var(--hairline);
+}
+
+:root[data-platform='ios'] .th-appbar {
+  background: var(--surface-translucent);
+  color: var(--ink);
+  backdrop-filter: var(--header-blur);
+  -webkit-backdrop-filter: var(--header-blur);
+  border-bottom: 0.5px solid var(--hairline);
+}
+
+:root[data-platform='android'] .th-appbar {
+  background: var(--header-bg);
+  color: var(--header-ink);
+  box-shadow: var(--elevation-card);
+}
+
+.th-hero {
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  border-radius: var(--radius-card);
+}
+
+:root[data-platform='ios'] .th-hero {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+:root[data-platform='android'] .th-hero {
+  box-shadow: var(--elevation-card);
+}
+
+/* 3-Accent Button & Badge Tokens */
+.th-primary {
+  background: var(--accent-primary);
+  color: var(--accent-primary-ink);
+  border-radius: var(--radius-btn);
+}
+.th-primary:hover:not(:disabled) {
+  background: var(--accent-primary-hover);
+}
+:root[data-platform='android'] .th-primary {
+  box-shadow: var(--elevation-card);
+}
+
+.th-secondary {
+  background: var(--accent-secondary);
+  color: var(--accent-secondary-ink);
+  border-radius: var(--radius-btn);
+}
+.th-secondary:hover:not(:disabled) {
+  background: var(--accent-secondary-hover);
+}
+
+.th-tertiary {
+  background: var(--accent-tertiary);
+  color: var(--accent-tertiary-ink);
+  border-radius: var(--radius-btn);
+}
+.th-tertiary:hover:not(:disabled) {
+  background: var(--accent-tertiary-hover);
+}
+
+/* Platform-aware secondary button:
+   iOS = text-only flat button; Android = ghost (outlined) button */
+.th-btn-secondary {
+  border-radius: var(--radius-btn);
+  font-weight: 600;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+:root[data-platform='ios'] .th-btn-secondary {
+  background: transparent;
+  color: var(--accent-primary);
+  border: none;
+}
+:root[data-platform='ios'] .th-btn-secondary:hover:not(:disabled) {
+  background: var(--accent-primary-subtle);
+}
+:root[data-platform='android'] .th-btn-secondary {
+  background: transparent;
+  color: var(--accent-primary);
+  border: 1px solid var(--border);
+}
+:root[data-platform='android'] .th-btn-secondary:hover:not(:disabled) {
+  background: var(--accent-primary-subtle);
+}
+
+/* Subtle Accent Tints */
+.th-primary-subtle { background: var(--accent-primary-subtle); color: var(--accent-primary); }
+.th-secondary-subtle { background: var(--accent-secondary-subtle); color: var(--accent-secondary); }
+.th-tertiary-subtle { background: var(--accent-tertiary-subtle); color: var(--accent-tertiary); }
+
 .th-muted { color: var(--muted); }
-.th-accent { color: var(--accent); }
+.th-accent { color: var(--accent-secondary); }
+.th-accent-primary { color: var(--accent-primary); }
+.th-accent-tertiary { color: var(--accent-tertiary); }
 .th-border { border-color: var(--border); }
+.th-hairline { border-color: var(--hairline); }
+
 .th-input {
   background: var(--surface2);
   color: var(--ink);
@@ -76,32 +297,63 @@ body {
 .th-input::placeholder { color: var(--muted); }
 select.th-input option { background: var(--surface); color: var(--ink); }
 
+/* Android FAB */
+.th-fab {
+  background: var(--accent-primary);
+  color: var(--accent-primary-ink);
+  border-radius: 16px;
+  box-shadow: var(--elevation-fab);
+}
+.th-fab:hover:not(:disabled) {
+  background: var(--accent-primary-hover);
+}
+
+/* Bottom Navigation Bar / Tab Bar */
+.th-tabbar {
+  background: var(--surface-translucent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 0.5px solid var(--hairline);
+}
+:root[data-platform='android'] .th-tabbar {
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-top: 1px solid var(--hairline);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+}
+
 /* ---- V3 accessibility ---- */
-/* Large-text mode (A+ toggle): scales every rem-based size up a step. */
 html[data-textsize='large'] { font-size: 18.5px; }
 
-/* Visible keyboard focus everywhere. */
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--accent-primary);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-/* Skip link: hidden until focused. */
 .skip-link {
   position: absolute;
   left: -9999px;
   top: 0;
   z-index: 50;
-  background: var(--primary);
-  color: var(--primary-ink);
+  background: var(--accent-primary);
+  color: var(--accent-primary-ink);
   padding: 0.6rem 1rem;
   font-weight: 600;
 }
 .skip-link:focus { left: 0.5rem; top: 0.5rem; }
 
-/* Respect reduced motion: freeze the prayer-guide animation and all
-   transitions/animations. */
+/* Forced Colors Mode (Windows High Contrast) */
+@media (forced-colors: active) {
+  .th-surface, .th-btn-secondary, .th-input, .th-primary, .th-secondary, .th-tertiary {
+    border: 1px solid ButtonBorder;
+  }
+  .th-tabbar, .th-appbar {
+    border-color: CanvasText;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -111,8 +363,7 @@ html[data-textsize='large'] { font-size: 18.5px; }
   }
 }
 
-/* Printing (the prayer guide's Print button): content only. */
 @media print {
-  header, footer, .skip-link { display: none !important; }
-  body { background: #fff; }
+  header, footer, nav, .skip-link, .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
 }

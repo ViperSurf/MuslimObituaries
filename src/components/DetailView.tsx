@@ -15,6 +15,9 @@ import {
 } from '../lib/format'
 import { useSettings } from '../context/settings'
 import { downloadAnnouncementCard } from '../lib/announcement'
+import { PlatformActionMenu } from './platform/PlatformPrimitives'
+import { usePlatformFeedback } from './platform/PlatformFeedback'
+import { Calendar, Copy, Image, Share2 } from 'lucide-react'
 
 interface Props {
   obituary: Obituary
@@ -25,6 +28,7 @@ interface Props {
 
 export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props) {
   const { t } = useSettings()
+  const { toast } = usePlatformFeedback()
   const [wall, setWall] = useState<Condolence[]>([])
   const [author, setAuthor] = useState('')
   const [relationship, setRelationship] = useState('')
@@ -37,6 +41,7 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
   const copyAnnouncement = async () => {
     await navigator.clipboard.writeText(announcementText(o))
     setAnnounceState('done')
+    toast('WhatsApp announcement copied')
     setTimeout(() => setAnnounceState('idle'), 2500)
   }
   const o = obituary
@@ -61,6 +66,7 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
     setRelationship('')
     setMessage('')
     setArabicDua('')
+    toast(t('post_wall'))
   }
 
   const giveWallDua = async (id: string) => {
@@ -74,6 +80,7 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
     const result = await shareObituary(o)
     if (result === 'copied') {
       setShareState('done')
+      toast(t('link_copied'))
       setTimeout(() => setShareState('idle'), 2000)
     }
   }
@@ -84,28 +91,61 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
     new Date() <= new Date(`${o.condolenceWindow.endDate}T23:59:59`)
 
   return (
-    <div className="mx-auto max-w-3xl pb-24 sm:pb-0">
-      <div className="mb-4 flex items-center justify-between">
-        <button onClick={onBack} className="text-sm font-semibold underline">
+    <div className="mx-auto max-w-3xl pb-16 sm:pb-0">
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <button type="button" onClick={onBack} className="th-btn-secondary px-2 py-1 text-sm font-semibold">
           ← {t('nav_obituaries')}
         </button>
-        <button
-          onClick={onShare}
-          className="th-surface rounded-full px-4 py-1.5 text-sm font-semibold shadow-sm transition hover:shadow"
-        >
-          🔗 {shareState === 'done' ? t('link_copied') : t('share')}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onShare}
+            className="th-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold"
+          >
+            <Share2 className="h-4 w-4" />
+            <span>{shareState === 'done' ? t('link_copied') : t('share')}</span>
+          </button>
+          <PlatformActionMenu
+            label={o.name}
+            actions={[
+              {
+                label: shareState === 'done' ? t('link_copied') : t('share'),
+                icon: <Share2 className="h-4 w-4" />,
+                onSelect: () => void onShare(),
+              },
+              {
+                label: announceState === 'done' ? '✓ Copied' : 'Copy WhatsApp announcement',
+                icon: <Copy className="h-4 w-4" />,
+                onSelect: () => void copyAnnouncement(),
+              },
+              {
+                label: 'Announcement image',
+                icon: <Image className="h-4 w-4" />,
+                onSelect: () => void downloadAnnouncementCard(o),
+              },
+              ...(o.janazah
+                ? [
+                    {
+                      label: t('add_calendar'),
+                      icon: <Calendar className="h-4 w-4" />,
+                      onSelect: () => downloadIcs(o, o.janazah!),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        </div>
       </div>
 
-      <div className="th-surface overflow-hidden rounded-3xl shadow-sm">
+      <div className="th-surface overflow-hidden">
         {o.photoUrl && <img src={o.photoUrl} alt="" className="h-64 w-full object-cover object-top" />}
         <div className="p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
             {o.verified && (
-              <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-semibold text-white">✓ {t('verified_badge')}</span>
+              <span className="th-primary-subtle rounded-full px-2.5 py-0.5 text-xs font-semibold">✓ {t('verified_badge')}</span>
             )}
             {o.kind === 'scholar' && (
-              <span className="th-primary rounded-full px-2.5 py-0.5 text-xs font-semibold">🎓 {t('notable_scholars')}</span>
+              <span className="th-secondary-subtle rounded-full px-2.5 py-0.5 text-xs font-semibold">🎓 {t('notable_scholars')}</span>
             )}
             <span className="th-surface2 rounded-full px-2.5 py-0.5 text-xs font-semibold">{o.sect}</span>
           </div>
@@ -127,9 +167,12 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
           </p>
 
           <button
+            type="button"
             onClick={() => onDua(o.id)}
             disabled={duaGiven}
-            className="mt-5 w-full rounded-2xl bg-rose-700 px-4 py-3 font-semibold text-white transition hover:bg-rose-800 disabled:cursor-default disabled:bg-rose-300 sm:w-auto"
+            className={`mt-5 w-full px-4 py-3 font-semibold transition sm:w-auto ${
+              duaGiven ? 'th-tertiary-subtle cursor-default' : 'th-tertiary'
+            }`}
           >
             🤲 {duaGiven ? t('dua_offered_btn') : t('offer_dua')} · {o.duaCount.toLocaleString()} {t('duas_offered')}
           </button>
@@ -154,7 +197,7 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
       </div>
 
       {o.janazah && (
-        <section className="th-surface mt-6 rounded-3xl p-6 shadow-sm sm:p-8">
+        <section className="th-surface mt-6 p-6 sm:p-8">
           <h3 className="text-lg font-bold">🕌 {t('janazah_prayer')}</h3>
           <p className="mt-3">
             <span className="font-semibold">{o.janazah.mosque}</span>
@@ -201,22 +244,25 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
+              type="button"
               onClick={copyAnnouncement}
-              className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
+              className="th-primary px-4 py-2 text-sm font-semibold transition"
             >
               {announceState === 'done' ? '✓ Copied' : '📋 Copy WhatsApp announcement'}
             </button>
             <button
+              type="button"
               onClick={() => downloadAnnouncementCard(o)}
-              className="th-surface2 th-border rounded-xl border px-4 py-2 text-sm font-semibold transition hover:opacity-80"
+              className="th-btn-secondary px-4 py-2 text-sm font-semibold"
             >
               🖼️ Announcement image
             </button>
             <button
+              type="button"
               onClick={() => {
                 window.location.hash = '/pray'
               }}
-              className="th-surface2 th-border rounded-xl border px-4 py-2 text-sm font-semibold transition hover:opacity-80"
+              className="th-btn-secondary px-4 py-2 text-sm font-semibold"
             >
               🕌 {t('pray_link_detail')}
             </button>
@@ -225,10 +271,10 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
       )}
 
       {o.condolenceWindow && (
-        <section className="th-surface mt-6 rounded-3xl p-6 shadow-sm sm:p-8">
+        <section className="th-surface mt-6 p-6 sm:p-8">
           <h3 className="text-lg font-bold">
             🤝 {t('condolence_window')}{' '}
-            <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-semibold text-white ${windowOpen ? 'bg-emerald-700' : 'bg-stone-500'}`}>
+            <span className={`ms-1 rounded-full px-2 py-0.5 text-xs font-semibold ${windowOpen ? 'th-primary' : 'th-surface2 th-muted'}`}>
               {windowOpen ? 'Open' : 'Closed'}
             </span>
           </h3>
@@ -245,13 +291,13 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
       )}
 
       {o.sadaqah && o.sadaqah.length > 0 && (
-        <section className="mt-6 rounded-3xl border border-amber-600/30 bg-amber-500/10 p-6 sm:p-8">
+        <section className="th-secondary-subtle th-border mt-6 rounded-2xl border p-6 sm:p-8">
           <h3 className="text-lg font-bold">💧 {t('sadaqah_title')}</h3>
           <div className="mt-4 space-y-5">
             {o.sadaqah.map((p) => {
               const pct = Math.min(100, Math.round((p.raised / Math.max(1, p.goal)) * 100))
               return (
-                <div key={p.id} className="th-surface rounded-2xl p-4">
+                <div key={p.id} className="th-surface p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold">{p.title}</span>
                     <span className="th-surface2 rounded-full px-2 py-0.5 text-[11px] font-semibold">{p.category}</span>
@@ -259,7 +305,7 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
                   <p className="th-muted text-sm">{p.organization}</p>
                   <p className="mt-1 text-sm leading-relaxed">{p.description}</p>
                   <div className="th-surface2 mt-3 h-2.5 overflow-hidden rounded-full">
-                    <div className="h-full rounded-full bg-amber-500" style={{ width: `${pct}%` }} />
+                    <div className="th-secondary h-full rounded-full" style={{ width: `${pct}%` }} />
                   </div>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm font-semibold">
@@ -271,7 +317,7 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
                         href={p.donationUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-lg bg-amber-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-amber-700"
+                        className="th-secondary px-3 py-1.5 text-sm font-semibold transition"
                       >
                         {t('donate_btn')} →
                       </a>
@@ -284,7 +330,7 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
         </section>
       )}
 
-      <section className="th-surface mt-6 rounded-3xl p-6 shadow-sm sm:p-8" id="memory-wall">
+      <section className="th-surface mt-6 p-6 sm:p-8" id="memory-wall">
         <h3 className="text-lg font-bold">🕯️ {t('memory_wall')}</h3>
         <div className="mt-4 flex flex-wrap gap-2">
           {DUA_TEMPLATES.map((tpl) => (
@@ -345,9 +391,12 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
                   <span className="th-muted block text-xs">{new Date(c.createdAt).toLocaleString()}</span>
                 </div>
                 <button
+                  type="button"
                   onClick={() => giveWallDua(c.id)}
                   disabled={wallDuas.has(c.id)}
-                  className="shrink-0 rounded-full bg-rose-700 px-3 py-1 text-xs font-semibold text-white transition hover:bg-rose-800 disabled:bg-rose-300"
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                    wallDuas.has(c.id) ? 'th-tertiary-subtle cursor-default' : 'th-tertiary'
+                  }`}
                   title={t('offer_dua')}
                 >
                   🤲 {c.duaCount}
@@ -376,7 +425,7 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
       </p>
 
       {o.janazah && new Date(o.janazah.datetime) >= new Date() && (
-        <div className="th-header fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 px-3 py-2.5 shadow-lg sm:hidden">
+        <div className="th-surface th-hairline mt-6 flex items-center gap-2 border p-3">
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">
             🕌 {new Date(o.janazah.datetime).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })} · {o.janazah.mosque}
           </span>
@@ -384,11 +433,11 @@ export default function DetailView({ obituary, onBack, onDua, duaGiven }: Props)
             href={mapsUrl(`${o.janazah.mosque} ${o.janazah.address}`)}
             target="_blank"
             rel="noreferrer"
-            className="shrink-0 rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-bold text-emerald-950"
+            className="th-primary shrink-0 px-3 py-1.5 text-sm font-semibold"
           >
             🧭 {t('directions')}
           </a>
-          <button onClick={() => downloadIcs(o, o.janazah!)} className="shrink-0 rounded-lg bg-white/15 px-3 py-1.5 text-sm font-bold">
+          <button type="button" onClick={() => downloadIcs(o, o.janazah!)} className="th-btn-secondary shrink-0 px-3 py-1.5 text-sm font-semibold">
             📅
           </button>
         </div>

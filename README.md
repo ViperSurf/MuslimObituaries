@@ -7,6 +7,20 @@ A free Muslim obituary & memorial platform — V3 (Nov 2026) is the
 grief-first release: prayer guide, photo intake, and reviewed
 publishing, on the merged V2 foundation.
 
+## Preview & Walkthrough
+
+<video src="docs/assets/demo.webm" controls muted playsinline width="100%"></video>
+
+| Desktop (Emerald 3-Accent) | Obituary Detail & Sadaqah |
+| :---: | :---: |
+| ![Al-Baqaa Desktop Home](docs/assets/home-desktop.png) | ![Al-Baqaa Detail View](docs/assets/detail-view.png) |
+
+| How to Pray Janazah | iOS (HIG · OLED Black) | Android (Material 3 · White) |
+| :---: | :---: | :---: |
+| ![How to Pray Janazah](docs/assets/prayer-guide.png) | ![iOS HIG OLED Dark Mode](docs/assets/mobile-ios-oled.png) | ![Android Material 3](docs/assets/mobile-android-m3.png) |
+
+> Optimized `.webp` versions of all screenshots are also available in [`docs/assets/`](docs/assets/) for web/portfolio use.
+
 ## V3 highlights
 - **How to Pray Janazah** — animated step-by-step guide in all 6
   languages, with a school-of-thought selector (Hanafi · Shafi'i ·

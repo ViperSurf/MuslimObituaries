@@ -5,6 +5,8 @@ import { ageFromDates } from '../lib/format'
 import type { NoticeFields } from '../lib/notice'
 import { useSettings } from '../context/settings'
 import PhotoIntake from './PhotoIntake'
+import { PlatformViewSwitcher } from './platform/PlatformPrimitives'
+import { usePlatformFeedback } from './platform/PlatformFeedback'
 
 /**
  * Admin workspace (V3) — its own shell, reached by direct address only
@@ -24,6 +26,7 @@ const labelCls = 'grid gap-1 text-sm font-medium'
 
 export default function AdminView({ onDataChanged }: Props) {
   const { t } = useSettings()
+  const { confirm } = usePlatformFeedback()
   const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem('albaqaa.admin') === '1')
   const [code, setCode] = useState('')
   const [tab, setTab] = useState<Tab>('queue')
@@ -109,7 +112,13 @@ export default function AdminView({ onDataChanged }: Props) {
   }
 
   const reject = async (o: Obituary) => {
-    if (!window.confirm(`Remove the pending submission for ${o.name}? This cannot be undone.`)) return
+    const ok = await confirm({
+      title: 'Remove pending submission?',
+      message: `Remove the pending submission for ${o.name}? This cannot be undone.`,
+      confirmLabel: 'Remove',
+      destructive: true,
+    })
+    if (!ok) return
     api.rejectPendingSubmission(o.id)
     await refresh()
   }
@@ -121,7 +130,13 @@ export default function AdminView({ onDataChanged }: Props) {
   }
 
   const remove = async (o: Obituary) => {
-    if (!window.confirm(`Delete the obituary for ${o.name}?`)) return
+    const ok = await confirm({
+      title: 'Delete obituary?',
+      message: `Delete the obituary for ${o.name}?`,
+      confirmLabel: 'Delete',
+      destructive: true,
+    })
+    if (!ok) return
     await api.adminDeleteObituary(o.id)
     await refresh()
     onDataChanged()
@@ -183,7 +198,7 @@ export default function AdminView({ onDataChanged }: Props) {
       <div className="mx-auto max-w-md">
         <h2 className="font-display text-3xl font-bold">🔐 {t('admin_title')}</h2>
         <p className="th-muted mt-2">{t('admin_locked')}</p>
-        <div className="th-surface mt-6 grid gap-3 rounded-3xl p-6 shadow-sm">
+        <div className="th-surface mt-6 grid gap-3 p-6">
           <label className="grid gap-1 text-sm font-medium">
             Passcode
             <input
@@ -195,7 +210,7 @@ export default function AdminView({ onDataChanged }: Props) {
               autoComplete="current-password"
             />
           </label>
-          <button onClick={unlock} className="th-primary rounded-xl px-5 py-2 font-semibold transition hover:opacity-90">
+          <button onClick={unlock} className="th-primary px-5 py-2 font-semibold transition">
             {t('admin_unlock')}
           </button>
           <p className="th-muted text-xs leading-relaxed">
@@ -203,7 +218,7 @@ export default function AdminView({ onDataChanged }: Props) {
             publish updates to the shared database.
           </p>
           {notice && (
-            <p role="alert" className="text-sm font-medium text-rose-700">
+            <p role="alert" className="th-accent-tertiary text-sm font-medium">
               {notice}
             </p>
           )}
@@ -212,33 +227,28 @@ export default function AdminView({ onDataChanged }: Props) {
     )
   }
 
-  const tabBtn = (id: Tab, label: string, badge?: number) => (
-    <button
-      key={id}
-      onClick={() => setTab(id)}
-      aria-pressed={tab === id}
-      className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === id ? 'bg-white text-stone-900' : 'text-white/85 hover:bg-white/10'}`}
-    >
-      {label}
-      {badge ? <span className="ms-2 rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white">{badge}</span> : null}
-    </button>
-  )
-
   return (
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-3xl font-bold">🔐 {t('admin_title')}</h2>
-        <button onClick={lock} className="th-surface2 th-border rounded-xl border px-3 py-1.5 text-sm font-semibold">
+        <button type="button" onClick={lock} className="th-btn-secondary px-3 py-1.5 text-sm font-semibold">
           Lock
         </button>
       </div>
 
-      <nav className="mt-4 flex flex-wrap gap-1 rounded-2xl bg-stone-900 p-1.5" aria-label="Admin sections">
-        {tabBtn('queue', 'Review Queue', pending.length)}
-        {tabBtn('photo', 'Photo Intake')}
-        {tabBtn('listings', 'Listings')}
-        {tabBtn('publish', 'Publish')}
-      </nav>
+      <div className="mt-4">
+        <PlatformViewSwitcher<Tab>
+          ariaLabel="Admin sections"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'queue', label: 'Review Queue', badge: pending.length || undefined },
+            { value: 'photo', label: 'Photo Intake' },
+            { value: 'listings', label: 'Listings' },
+            { value: 'publish', label: 'Publish' },
+          ]}
+        />
+      </div>
 
       {stats && (
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -250,7 +260,7 @@ export default function AdminView({ onDataChanged }: Props) {
             ['Alert subs (device)', stats.subscriptions],
             ['My submissions', stats.mySubmissions],
           ].map(([label, value]) => (
-            <div key={label as string} className="th-surface rounded-2xl p-4 text-center shadow-sm">
+            <div key={label as string} className="th-surface p-4 text-center">
               <div className="text-2xl font-bold">{value}</div>
               <div className="th-muted text-xs">{label}</div>
             </div>
@@ -265,7 +275,7 @@ export default function AdminView({ onDataChanged }: Props) {
 
       {tab === 'queue' && (
         <section className="mt-6">
-          <div className="th-surface rounded-3xl p-6 shadow-sm">
+          <div className="th-surface p-6">
             <h3 className="font-bold">Import a submission from a family</h3>
             <p className="th-muted mt-1 text-sm leading-relaxed">
               Families send a submission file or the copied submission data (WhatsApp / email). Paste the data here or choose the
@@ -306,7 +316,7 @@ export default function AdminView({ onDataChanged }: Props) {
           <div className="mt-5 space-y-3">
             {pending.length === 0 && <p className="th-muted">The review queue is empty. New submissions you import will appear here.</p>}
             {pending.map((o) => (
-              <article key={o.id} className="th-surface rounded-3xl p-5 shadow-sm">
+              <article key={o.id} className="th-surface p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h4 className="font-bold">{o.name}</h4>
@@ -322,10 +332,10 @@ export default function AdminView({ onDataChanged }: Props) {
                     <p className="mt-2 text-sm leading-relaxed whitespace-pre-line">{o.biography}</p>
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={() => void approve(o)} className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">
+                    <button type="button" onClick={() => void approve(o)} className="th-primary px-4 py-2 text-sm font-semibold">
                       ✓ Approve & publish
                     </button>
-                    <button onClick={() => void reject(o)} className="rounded-xl bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800">
+                    <button type="button" onClick={() => void reject(o)} className="th-tertiary px-4 py-2 text-sm font-semibold">
                       Reject
                     </button>
                   </div>
@@ -343,7 +353,7 @@ export default function AdminView({ onDataChanged }: Props) {
             heading="Add an obituary from a photo"
             sub="For families in sorrow: they only send a photo of the notice — you do the rest. The photo is read on this device only and is never uploaded."
           />
-          <div className="th-surface grid gap-3 rounded-3xl p-6 shadow-sm">
+          <div className="th-surface grid gap-3 p-6">
             <h3 className="font-bold">Check the details, then publish</h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className={labelCls}>Full name *<input value={f.name} onChange={set('name')} className={inputCls} /></label>
@@ -369,8 +379,8 @@ export default function AdminView({ onDataChanged }: Props) {
       )}
 
       {tab === 'listings' && (
-        <section className="th-surface mt-6 overflow-hidden rounded-3xl shadow-sm">
-          <table className="w-full text-left text-sm">
+        <section className="th-surface mt-6 overflow-hidden">
+          <table className="w-full text-start text-sm">
             <thead>
               <tr className="th-surface2 th-muted">
                 <th className="px-4 py-3">Name</th>
@@ -388,14 +398,15 @@ export default function AdminView({ onDataChanged }: Props) {
                   <td className="px-4 py-3">{o.dateOfPassing}</td>
                   <td className="px-4 py-3">
                     <button
+                      type="button"
                       onClick={() => void toggleVerified(o)}
-                      className={`rounded-full px-3 py-1 text-xs font-semibold text-white ${o.verified ? 'bg-emerald-700' : 'bg-stone-500'}`}
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${o.verified ? 'th-primary' : 'th-surface2 th-muted'}`}
                     >
                       {o.verified ? '✓ Verified' : 'Unverified'}
                     </button>
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <button onClick={() => void remove(o)} className="rounded-lg bg-rose-700 px-3 py-1 text-xs font-semibold text-white hover:bg-rose-800">
+                  <td className="px-4 py-3 text-end">
+                    <button type="button" onClick={() => void remove(o)} className="th-tertiary px-3 py-1 text-xs font-semibold">
                       Delete
                     </button>
                   </td>
@@ -407,7 +418,7 @@ export default function AdminView({ onDataChanged }: Props) {
       )}
 
       {tab === 'publish' && (
-        <section className="th-surface mt-6 rounded-3xl p-6 shadow-sm">
+        <section className="th-surface mt-6 p-6">
           <h3 className="font-bold">Publish updates to everyone</h3>
           <p className="mt-1 text-sm leading-relaxed">
             This site runs on a shared database file. Publishing takes three short steps:
@@ -431,10 +442,10 @@ export default function AdminView({ onDataChanged }: Props) {
             </li>
           </ol>
           <div className="mt-5 flex flex-wrap gap-2">
-            <button onClick={() => void doExport()} className="th-primary rounded-xl px-4 py-2 text-sm font-semibold transition hover:opacity-90">
+            <button type="button" onClick={() => void doExport()} className="th-primary px-4 py-2 text-sm font-semibold transition">
               ⬇️ {t('export_btn')}
             </button>
-            <button onClick={() => fileRef.current?.click()} className="th-surface rounded-xl px-4 py-2 text-sm font-semibold shadow-sm">
+            <button type="button" onClick={() => fileRef.current?.click()} className="th-btn-secondary px-4 py-2 text-sm font-semibold">
               ⬆️ {t('import_btn')}
             </button>
             <input

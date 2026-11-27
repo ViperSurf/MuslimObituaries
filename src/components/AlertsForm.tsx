@@ -21,9 +21,9 @@ export default function AlertsForm() {
       <h2 className="font-display text-3xl font-bold">🔔 {t('alerts_title')}</h2>
       <p className="th-muted mt-2">{t('alerts_sub')}</p>
       {done ? (
-        <div className="mt-6 rounded-2xl border border-emerald-600/40 bg-emerald-600/10 p-5 font-medium">{t('subscribed_msg')}</div>
+        <div className="th-primary-subtle th-border mt-6 rounded-2xl border p-5 font-medium">{t('subscribed_msg')}</div>
       ) : (
-        <form onSubmit={submit} className="th-surface mt-6 grid gap-3 rounded-3xl p-6 shadow-sm">
+        <form onSubmit={submit} className="th-surface mt-6 grid gap-3 p-6">
           <label className="grid gap-1 text-sm font-medium">
             {t('email')}
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="th-input rounded-xl px-3 py-2" />
